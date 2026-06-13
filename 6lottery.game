@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <title>6Lottery Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="neon-header">6LOTTERY GAMING</div>
+        <div id="timer" class="timer-box">01:00</div>
+        <div class="num-grid" id="balls-grid"></div>
+        <div class="bet-controls">
+            <button class="btn-neon big">BIG (အကြီး)</button>
+            <button class="btn-neon small">SMALL (အသေး)</button>
+        </div>
+        <table class="modern-table">
+            <thead><tr><th>ပွဲစဉ်</th><th>Block</th><th>ရလဒ်</th></tr></thead>
+            <tbody id="hist-all"></tbody>
+        </table>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+body { background: #050505; color: #fff; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
+.app-container { width: 100%; max-width: 400px; background: #111; padding: 20px; border-radius: 30px; border: 2px solid #333; }
+.neon-header { text-align: center; color: #0ff; margin-bottom: 15px; }
+.timer-box { font-size: 40px; text-align: center; color: #ff00ff; margin-bottom: 20px; }
+.num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+.ball { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid #fff; }
+.btn-neon { flex: 1; padding: 15px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; }
+.big { border: 2px solid #ff416c; color: #ff416c; background: transparent; }
+.small { border: 2px solid #00c6ff; color: #00c6ff; background: transparent; }
+.modern-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #1a1a1a; }
+td { padding: 12px; text-align: center; border-bottom: 1px solid #333; }
+const colors = ['#8e44ad', '#27ae60', '#e74c3c', '#27ae60', '#e74c3c', '#2ecc71', '#e74c3c', '#27ae60', '#e74c3c', '#27ae60'];
+const grid = document.getElementById('balls-grid');
+
+for(let i=0; i<10; i++) {
+    grid.innerHTML += `<div class="ball" style="background:${colors[i]}">${i}</div>`;
+}
+
+function playBeep() {
+    let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let osc = audioCtx.createOscillator();
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+}
+
+let t = 60;
+setInterval(() => {
+    t--;
+    if (t > 0 && t <= 3) playBeep();
+    if (t < 0) {
+        t = 60;
+        let n = Math.floor(Math.random() * 10);
+        document.getElementById('hist-all').insertAdjacentHTML('afterbegin', `
+            <tr><td>2026**${1220+n}</td><td>8354${n}</td><td>${n} ${n>=5?'B':'S'}</td></tr>`);
+    }
+    document.getElementById('timer').innerText = (Math.floor(t/60)).toString().padStart(2,'0') + ":" + (t%60).toString().padStart(2,'0');
+}, 1000);
